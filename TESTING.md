@@ -35,6 +35,40 @@ go test -coverprofile=coverage.out ./...
 go tool cover -html=coverage.out
 ```
 
+## Latest results
+
+Output of `go test -v -race -cover ./...` (Go, Windows, race detector enabled):
+
+| Metric | Result |
+| ------ | ------ |
+| Top-level tests | **40 passed, 0 failed** |
+| Table-driven error cases (subtests of `TestParseRequestErrors`) | **15 passed** |
+| Data races detected (`-race`) | **0** |
+| Statement coverage | **81.1%** |
+| Total run time | 3.3 s |
+
+```text
+PASS
+coverage: 81.1% of statements
+ok      httpserver      3.329s  coverage: 81.1% of statements
+```
+
+<!-- Optional: add a screenshot of the HTML coverage report here
+![Coverage report](docs/coverage.png)
+-->
+
+### Test inventory
+
+| Area | Tests |
+| ---- | ----- |
+| **Request parser** (7) | `TestParseRequestValid`, `TestParseRequestBody`, `TestParseRequestDecodesPath`, `TestParseRequestErrors` (15 cases), `TestParseRequestTruncatedBody`, `TestParseRequestEOF`, `TestWantsKeepAlive` |
+| **Response writer** (3) | `TestWriteFormat`, `TestWriteNoBodyFor204`, `TestStatusTextUnknown` |
+| **Router and middleware** (9) | `TestRouterExactMatch`, `TestRouter404`, `TestRouter405AllowHeader`, `TestRouterPrefix`, `TestRouterExactBeatsPrefix`, `TestRouterNilHandlerResponse`, `TestMiddlewareOrder`, `TestRecoverMiddleware`, `TestCountRequests` |
+| **Server, end-to-end** (15) | `TestKeepAliveServesManyRequestsOnOneConnection`, `TestPipelinedRequests`, `TestConnectionCloseHeader`, `TestHTTP10ClosesByDefault`, `TestMalformedRequestGets400`, `TestOversizedBodyGets413`, `TestPanicDoesNotKillServer`, `TestNetHTTPClientInterop`, `TestConcurrentClients`, `TestIdleTimeoutClosesConnection`, `TestReadTimeoutSends408`, `TestGracefulShutdownLetsInFlightRequestFinish`, `TestShutdownClosesIdleKeepAliveConnections`, `TestMaxConnsLimitsConcurrency`, `TestRealRouterEndToEnd` |
+| **Static files** (6) | `TestStaticServesFiles`, `TestStaticBinarySurvivesIntact`, `TestStaticNotFound`, `TestStaticPathTraversal`, `TestStaticBlocksDotfilesAndNullBytes`, `TestStaticSetsNosniff` |
+
+The `-race` flag needs CGO. On Windows, set `$env:CGO_ENABLED="1"` and have a C compiler (such as MinGW-w64 gcc) on your `PATH`. The CI workflow runs on Linux, where this works out of the box.
+
 ## Unit tests
 
 ### Request parser (`request_test.go`)
