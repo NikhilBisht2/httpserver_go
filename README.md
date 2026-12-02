@@ -1,5 +1,7 @@
 # Go HTTP Server From Scratch
 
+[![Tests](https://github.com/NikhilBisht2/httpserver_go/actions/workflows/test.yml/badge.svg)](https://github.com/NikhilBisht2/httpserver_go/actions/workflows/test.yml)
+
 An HTTP/1.1 server written in Go on top of **raw TCP sockets**. It uses the `net` package only for the socket, and implements request parsing, routing, response writing, keep-alive, timeouts and graceful shutdown by hand. Go's `net/http` is **not** used by the server (only by the tests, as an independent client to check that the server speaks real HTTP).
 
 Built as a learning project to understand what actually happens between `curl` and a handler function.
@@ -15,7 +17,7 @@ Built as a learning project to understand what actually happens between `curl` a
 | **Static files** | Content-Type detection, directory `index.html`, **path-traversal protection**, dotfile blocking, `nosniff` header |
 | **Robustness** | Read / write / idle **timeouts**, header-size, header-count and body-size limits, proper `400` / `408` / `413` / `431` / `501` / `505` responses, max-connections limit |
 | **Operations** | **Graceful shutdown** on Ctrl+C / SIGTERM (finishes in-flight requests, closes idle connections), command-line flags |
-| **Quality** | Table-driven unit tests, end-to-end tests over real sockets, race detector clean, ~80% statement coverage |
+| **Quality** | Table-driven unit tests, end-to-end tests over real sockets, race detector clean, 81.1% statement coverage, CI on every push ([details](TESTING.md)) |
 
 ## Architecture
 
@@ -88,6 +90,8 @@ curl -v localhost:8080/health localhost:8080/time    # note "Re-using existing c
 ```
 
 ## Tests
+
+**40 tests (plus 15 table-driven parser cases) pass with the race detector on, at 81.1% statement coverage**, and CI runs them on every push. Full results, test inventory and per-file coverage reports are in [TESTING.md](TESTING.md).
 
 ```bash
 go test ./...                  # all tests

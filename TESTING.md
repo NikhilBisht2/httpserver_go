@@ -53,9 +53,12 @@ coverage: 81.1% of statements
 ok      httpserver      3.329s  coverage: 81.1% of statements
 ```
 
-<!-- Optional: add a screenshot of the HTML coverage report here
-![Coverage report](docs/coverage.png)
--->
+### Coverage reports (per file)
+
+HTML coverage reports exported as PDFs (green = covered, red = not covered):
+[main](docs/main.pdf) · [handler](docs/handler.pdf) · [middleware](docs/middleware.pdf) · [request](docs/request.pdf) · [response](docs/response.pdf) · [router](docs/router.pdf) · [server](docs/server.pdf) · [static](docs/static.pdf)
+
+To regenerate them, run `go test -coverprofile=coverage.out ./...` and then `go tool cover -html=coverage.out`.
 
 ### Test inventory
 
