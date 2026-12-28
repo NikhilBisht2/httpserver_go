@@ -118,18 +118,13 @@ printf 'NOT HTTP\r\n\r\n' | nc localhost 8080                # 400
 
 ## Benchmarking
 
-Install a load generator such as [`hey`](https://github.com/rakyll/hey) or `wrk`, then run the server and:
+Throughput has not been compared with `net/http`, so no speed claim is made. To load-test the server, install [`hey`](https://github.com/rakyll/hey), run the server and:
 
 ```bash
 hey -n 100000 -c 100 http://localhost:8080/health
 ```
 
-To compare against Go's standard library, write a 10-line `net/http` server with the same `/health` route, run the same command, and fill in the table below with **your own measurements** (results depend heavily on your machine):
-
-| Server | Requests/sec | p99 latency |
-|---|---|---|
-| This project | _measure_ | _measure_ |
-| `net/http` | _measure_ | _measure_ |
+The parser has a micro-benchmark: `go test -bench . -benchmem`.
 
 ## Design decisions
 
@@ -148,6 +143,7 @@ Deliberate scope cuts, listed so nobody assumes otherwise:
 - No TLS / HTTPS.
 - No chunked request bodies (`Transfer-Encoding` returns 501).
 - No `HEAD`, `OPTIONS`, `Expect: 100-continue`, range requests, compression or caching headers (ETag / Last-Modified).
-- Static files are read fully into memory (no streaming) and symlinks are not specially handled.
+- Static files are read fully into memory (no streaming).
+- Symlinks are not resolved, so a symlink inside the static directory that points outside it will be followed. Path-traversal protection does not cover this.
 - Request headers are stored in a `map[string]string` (repeated headers are joined with `", "`).
 - HTTP/2 is not supported.
